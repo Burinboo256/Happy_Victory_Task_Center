@@ -1189,7 +1189,7 @@ export function Workspace({
             </label>
             <p>แถบสีและชื่อบอกประเภทงาน · ป้ายแดงและกรอบแดงบอกงานด่วนมาก · เลื่อนปฏิทินซ้าย–ขวาได้</p>
           </div>
-          <section className="calendar-scroll" aria-label="ปฏิทินงานรายเดือน เลื่อนซ้ายขวา">
+          <section className="calendar-scroll" aria-label="ปฏิทินงานรายเดือน เลื่อนซ้ายขวา" tabIndex={0}>
             <div className="calendar-grid">
               {['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'].map((day) => (
                 <div className="calendar-label" key={day}>
