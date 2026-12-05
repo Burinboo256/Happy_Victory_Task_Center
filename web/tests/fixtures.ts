@@ -30,7 +30,14 @@ export async function migrationSql() {
     (await readdir(directory))
       .filter((f) => f.endsWith('.sql'))
       .sort()
-      .map((file) => readFile(new URL(file, directory), 'utf8')),
+      // These fixtures use search_path to isolate parallel PostgreSQL suites. In this
+      // single-Space layout the fixture schema doubles as the control schema.
+      .map(async (file) =>
+        (await readFile(new URL(file, directory), 'utf8')).replaceAll(
+          'public.hvr_push_devices',
+          'hvr_push_devices',
+        ),
+      ),
   );
 }
 export async function database() {
