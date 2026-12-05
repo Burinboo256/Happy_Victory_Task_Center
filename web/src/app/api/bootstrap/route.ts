@@ -8,8 +8,9 @@ import { z } from 'zod';
 import { attachCaseSummaries } from '@/server/services/case-workflow';
 import { isManager } from '@/domain/model';
 import { after } from 'next/server';
-import { safelyDrainLineQueue } from '@/server/line/queue';
+import { drainNotifications } from '@/server/push/drain';
 import { rememberAuthorizedSpace } from '@/server/workspaces/preference';
+import { pushEnabled } from '@/server/push/service';
 import { workspaceCookie } from '@/server/workspaces/service';
 import { cookieOptions } from '@/server/auth/security';
 import { NeonTaskRepository } from '@/server/task-store/repository';
@@ -27,11 +28,12 @@ export function GET(request: Request) {
     const detail = taskId ? await taskDetail(c, taskId) : undefined;
     const data = await bootstrap(c.repo, c.user, taskId ? 'context' : scope);
     if (isManager(c.user)) data.tasks = await attachCaseSummaries(c.db, c.config, data.tasks);
-    if (isManager(c.user) && c.config.ENABLE_LINE_NOTIFICATIONS)
-      after(() => safelyDrainLineQueue(c.db, c.config, c.repo));
+    if (isManager(c.user) && (c.config.ENABLE_LINE_NOTIFICATIONS || !!c.config.WEB_PUSH_SPACES))
+      after(() => drainNotifications(c.db, c.config, c.repo).then(() => undefined));
     const response = json({
       ...data,
       csrfToken: c.csrfToken,
+      webPushEnabled: pushEnabled(c.config),
       writesEnabled: state.writes,
       formsEnabled: c.config.FORMS_ENABLED,
       customerCareEnabled: !!c.config.workspace,

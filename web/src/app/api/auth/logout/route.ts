@@ -33,7 +33,14 @@ export function POST(request: Request) {
         throw new AppError(403, 'CSRF', 'คำขอไม่ถูกต้อง');
       await revokeSession(c.db, c.config, token);
     }
+    const device = (await cookies()).get(cookieName(c.config, 'push'))?.value;
+    if (device)
+      await c.db.query(
+        'DELETE FROM public.hvr_push_devices WHERE environment=$1 AND cookie_hash=$2',
+        [c.config.APP_ENV, hash(device)],
+      );
     const response = json({ ok: true });
+    response.cookies.set(cookieName(c.config, 'push'), '', cookieOptions(c.config, 0));
     response.cookies.set(cookieName(c.config, 'session'), '', cookieOptions(c.config, 0));
     response.cookies.set(workspaceCookie(c.config), '', cookieOptions(c.config, 0));
     return response;

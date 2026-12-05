@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import { services } from '@/server/context';
 import { finishGoogle, GoogleLoginError } from '@/server/auth/google';
 import { failure } from '@/server/http';
-import { cookieName, cookieOptions, readBinding } from '@/server/auth/security';
+import { cookieName, cookieOptions, readBinding, hash } from '@/server/auth/security';
 import { resumeSpace, spaceLoginDestination } from '@/server/workspaces/preference';
 import { workspaceCookie } from '@/server/workspaces/service';
 import { registrationErrorPath } from '@/domain/space-link';
@@ -37,6 +37,12 @@ export async function GET(request: Request) {
         : result.returnTo;
     const response = NextResponse.redirect(new URL(destination, c.config.APP_ORIGIN), 303);
     if (result.kind === 'login') {
+      const device = (await cookies()).get(cookieName(c.config, 'push'))?.value;
+      if (device)
+        await c.db.query(
+          'DELETE FROM public.hvr_push_devices WHERE environment=$1 AND cookie_hash=$2 AND owner_id<>$3',
+          [c.config.APP_ENV, hash(device), result.user.id],
+        );
       response.cookies.set(
         cookieName(c.config, 'session'),
         result.token,

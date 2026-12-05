@@ -3,7 +3,7 @@ import { services } from '@/server/context';
 import { json, readBody, route } from '@/server/http';
 import { receiveAi } from '@/server/ai/line';
 import { after } from 'next/server';
-import { safelyDrainLineQueue } from '@/server/line/queue';
+import { drainNotifications } from '@/server/push/drain';
 import { receiveSpaceAi, drainSpaceQueue } from '@/server/workspaces/line-routing';
 import { spaceServices } from '@/server/workspaces/service';
 import { scheduleTaskMirror } from '@/server/task-store/background';
@@ -22,7 +22,10 @@ export function POST(request: Request) {
         const space = await spaceServices(c.db, c.config, control, id);
         scheduleTaskMirror(space.db, c.db, space.config, space.repo);
       }
-      if (result.confirmedSpaces.length && c.config.ENABLE_LINE_NOTIFICATIONS)
+      if (
+        result.confirmedSpaces.length &&
+        (c.config.ENABLE_LINE_NOTIFICATIONS || !!c.config.WEB_PUSH_SPACES)
+      )
         after(async () => {
           for (const id of result.confirmedSpaces) {
             try {
@@ -36,8 +39,8 @@ export function POST(request: Request) {
     }
     const result = await receiveAi(c.db, c.config, c.repo, body.raw, body.signature);
     if (result.taskConfirmed) scheduleTaskMirror(c.db, c.db, c.config, c.repo);
-    if (result.taskConfirmed && c.config.ENABLE_LINE_NOTIFICATIONS)
-      after(() => safelyDrainLineQueue(c.db, c.config, c.repo));
+    if (result.taskConfirmed && (c.config.ENABLE_LINE_NOTIFICATIONS || !!c.config.WEB_PUSH_SPACES))
+      after(() => drainNotifications(c.db, c.config, c.repo).then(() => undefined));
     return json(result);
   });
 }

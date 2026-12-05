@@ -57,7 +57,8 @@ export async function drainLineQueue(
       const requiredRole = completed ? 'Agent' : 'Secretary';
       const account = await db.query(
         `SELECT a.user_id FROM hvr_line_accounts a JOIN hvr_line_settings s USING(environment)
-        WHERE a.environment=$1 AND a.user_id=$2 AND a.binding=$3 AND a.line_id=$4 AND a.enabled AND s.enabled AND a.recipient_role=$5`,
+        WHERE a.environment=$1 AND a.user_id=$2 AND a.binding=$3 AND a.line_id=$4 AND a.enabled AND s.enabled AND a.recipient_role=$5
+        AND NOT EXISTS(SELECT 1 FROM hvr_push_preferences p WHERE p.environment=a.environment AND p.user_id=a.user_id AND p.channel='push')`,
         [config.APP_ENV, row.user_id, row.binding, row.line_id, requiredRole],
       );
       if (!account.rows.length) {

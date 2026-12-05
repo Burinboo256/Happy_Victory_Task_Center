@@ -428,6 +428,7 @@ test('workspace migrations match sources and credentials bind to environment and
           '013_workspaces.sql',
           '014_workspace_preferences.sql',
           '015_workspace_slugs.sql',
+          '021_push_devices.sql',
         ].includes(n),
     )
     .sort();

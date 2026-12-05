@@ -26,6 +26,9 @@ const schema = z.object({
   JOBS_ENABLED: flag,
   ENABLE_EMAIL_NOTIFICATIONS: flag,
   ENABLE_LINE_NOTIFICATIONS: flag,
+  WEB_PUSH_PUBLIC_KEY: z.string().regex(/^[\w-]{87}$/).optional(),
+  WEB_PUSH_PRIVATE_KEY: z.string().regex(/^[\w-]{43}$/).optional(),
+  WEB_PUSH_SPACES: z.string().optional(),
   LINE_CHANNEL_ACCESS_TOKEN: z.string().min(20).optional(),
   LINE_CHANNEL_SECRET: z.string().min(16).optional(),
   LINE_OA_ID: z

@@ -4,6 +4,7 @@ import { sqlStatements } from './sql-statements';
 
 // Control-plane migrations must never be installed in a Space's operational schema.
 const controlMigrations = new Set([
+  '021_push_devices.sql',
   '013_workspaces.sql',
   '014_workspace_preferences.sql',
   '015_workspace_slugs.sql',

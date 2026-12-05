@@ -18,6 +18,7 @@ const notoSansThai = localFont({
 });
 
 export const metadata: Metadata = {
+  icons: { apple: '/push-icon-192.png' },
   title: { default: 'Happy Victory RINLYN Secretary', template: '%s · Happy Victory' },
   description: 'พื้นที่ทำงานร่วมกันสำหรับ Agent และทีมเลขาฯ Happy Victory Rinlyn',
   robots: { index: false, follow: false },

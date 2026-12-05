@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { after } from 'next/server';
-import { safelyDrainLineQueue } from './line/queue';
+import { drainNotifications } from './push/drain';
 import { protectedContext } from './context';
 import { requireCsrf } from './auth/security';
 import { readBody, route, json } from './http';
@@ -56,9 +56,9 @@ export function mutationRoute(
     if (
       ['create', 'status'].includes(action) &&
       outcome.state === 'completed' &&
-      c.config.ENABLE_LINE_NOTIFICATIONS
+      (c.config.ENABLE_LINE_NOTIFICATIONS || !!c.config.WEB_PUSH_SPACES)
     )
-      after(() => safelyDrainLineQueue(c.db, c.config, c.repo));
+      after(() => drainNotifications(c.db, c.config, c.repo).then(() => undefined));
     return json(
       { operationId: outcome.operationId, state: outcome.state, ...(outcome.result || {}) },
       outcome.state === 'completed' ? 200 : 202,

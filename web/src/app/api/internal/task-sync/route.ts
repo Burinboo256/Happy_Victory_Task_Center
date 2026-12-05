@@ -6,6 +6,8 @@ import { readBody, route, json } from '@/server/http';
 import { AppError } from '@/server/errors';
 import { spaceServices } from '@/server/workspaces/service';
 import { drainTaskMirror } from '@/server/task-store/sync';
+import { drainPushQueue, pushEnabled } from '@/server/push/service';
+import { after } from 'next/server';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -27,6 +29,14 @@ export function POST(request: Request) {
     const c = await services();
     if (!c.control) throw new AppError(409, 'SPACE_REQUIRED', 'ต้องระบุ Space');
     const space = await spaceServices(c.db, c.config, c.control, input.workspaceId);
+    if (pushEnabled(space.config))
+      after(async () => {
+        try {
+          await drainPushQueue(space.db, space.config, space.repo);
+        } catch {
+          console.error('push_queue_unavailable');
+        }
+      });
     return json(await drainTaskMirror(space.db, space.config, space.rawRepo, 3));
   });
 }

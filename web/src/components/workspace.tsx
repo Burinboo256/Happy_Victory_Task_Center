@@ -39,6 +39,7 @@ const CaseWorkflowPanel = dynamic(
 const TaskEditPanel = dynamic(() => import('./task-edit').then((m) => m.TaskEditPanel), {
   loading: loadingPanel,
 });
+const PushSettings = dynamic(() => import('./push-settings').then((m) => m.PushSettings));
 const LineSettings = dynamic(() => import('./line-settings').then((m) => m.LineSettings), {
   loading: loadingPanel,
 });
@@ -73,7 +74,7 @@ const names: Record<Page, string> = {
   reports: 'รายงาน',
   team: 'ทีมของเรา',
   history: 'ประวัติงาน',
-  notifications: 'แจ้งเตือน LINE',
+  notifications: 'ตั้งค่าแจ้งเตือน',
   forms: 'เอกสารและแบบฟอร์ม',
   new: 'ส่งงานใหม่',
   detail: 'รายละเอียดงาน',
@@ -772,6 +773,7 @@ export function Workspace({
     if (page === 'notifications')
       return (
         <div className="panel line-settings-panel">
+          {data.webPushEnabled && <PushSettings data={data} request={request} />}
           <AiLineSettings data={data} request={request} />
           <LineSettings data={data} request={request} />
         </div>
@@ -1089,6 +1091,7 @@ export function Workspace({
               </article>
             ))}
           </div>
+          {data.webPushEnabled && <PushSettings data={data} request={request} />}
           <AiLineSettings data={data} request={request} />
           <LineSettings data={data} request={request} />
         </section>

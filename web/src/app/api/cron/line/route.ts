@@ -2,7 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { services } from '@/server/context';
 import { route, json } from '@/server/http';
 import { AppError } from '@/server/errors';
-import { drainLineQueue } from '@/server/line/queue';
+import { drainNotifications } from '@/server/push/drain';
 import { drainSpaceQueue } from '@/server/workspaces/line-routing';
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -33,6 +33,6 @@ export function GET(request: Request) {
         row ? await drainSpaceQueue(c.db, c.config, c.control, row.id) : { processed: 0 },
       );
     }
-    return json(await drainLineQueue(c.db, c.config, c.repo));
+    return json(await drainNotifications(c.db, c.config, c.repo));
   });
 }

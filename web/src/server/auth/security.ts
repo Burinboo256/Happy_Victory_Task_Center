@@ -10,7 +10,7 @@ export const safeEqual = (a: string, b: string) => {
     right = Buffer.from(b);
   return left.length === right.length && timingSafeEqual(left, right);
 };
-export const cookieName = (config: Config, kind: 'session' | 'oauth') =>
+export const cookieName = (config: Config, kind: 'session' | 'oauth' | 'push') =>
   `${config.APP_ORIGIN.startsWith('https:') ? '__Host-' : ''}hvr-${kind}`;
 export const cookieOptions = (config: Config, seconds: number) => ({
   httpOnly: true,

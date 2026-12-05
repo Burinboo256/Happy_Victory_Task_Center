@@ -5,7 +5,7 @@ import { hash } from '../auth/security';
 import { AppError, forbidden } from '../errors';
 import { receiveAi, replyAi, verifyAiEnvelope, type AiJob } from '../ai/line';
 import { receiveWebhook } from '../line/accounts';
-import { drainLineQueue } from '../line/queue';
+import { drainNotifications } from '../push/drain';
 import type { ControlPlane } from './control';
 import { spaceServices, type SpaceRow } from './service';
 import { workspaceDatabase } from './database';
@@ -229,5 +229,5 @@ export async function receiveSpaceNotifications(
 }
 export async function drainSpaceQueue(root: Sql, c: Config, control: ControlPlane, id: string) {
   const space = await spaceServices(root, c, control, id);
-  return drainLineQueue(space.db, space.config, space.repo);
+  return drainNotifications(space.db, space.config, space.repo);
 }
