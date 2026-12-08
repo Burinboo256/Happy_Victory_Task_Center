@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["sin1"],
+  "functions": {"src/app/api/queues/care/route.ts": {"experimentalTriggers": [{"type":"queue/v2beta","topic":"care-reminders"}]}},
   "crons": [{ "path": "/api/cron/line", "schedule": "0 1 * * *" }]
 }

@@ -183,5 +183,14 @@ export const operationalMigrations = [
       "CREATE FUNCTION hvr_queue_task_push() RETURNS trigger LANGUAGE plpgsql AS $$\nDECLARE snapshot jsonb; kind text;\nBEGIN\n  IF OLD.state='completed' OR NEW.state<>'completed' OR NEW.result->>'id' IS NULL THEN RETURN NEW; END IF;\n  IF NEW.action='create' THEN kind:='new_task';\n  ELSIF NEW.action='status' AND NEW.payload->>'status'='Completed' THEN\n    snapshot:=NEW.steps->'snapshot'->'value';\n    IF (snapshot->'task'->>'id'=NEW.result->>'id' AND snapshot->'task'->>'status'<>'Completed') IS NOT TRUE THEN RETURN NEW; END IF;\n    kind:='task_completed';\n  ELSE RETURN NEW; END IF;\n  INSERT INTO hvr_push_deliveries(environment,operation_id,device_id,user_id,task_id,event_type,completed_at)\n    SELECT s.environment,NEW.id,s.device_id,s.user_id,NEW.result->>'id',kind,(snapshot->>'completedAt')::timestamptz\n    FROM hvr_push_subscriptions s JOIN hvr_push_preferences p USING(environment,user_id)\n    LEFT JOIN hvr_line_accounts l USING(environment,user_id)\n    WHERE s.environment=NEW.environment AND p.channel='push'\n    AND ((kind='new_task' AND s.role='Secretary' AND coalesce(p.secretary_enabled,l.enabled AND l.recipient_role='Secretary',false))\n      OR (kind='task_completed' AND s.role='Agent' AND s.user_id=snapshot->'task'->>'agentId'))\n    ON CONFLICT DO NOTHING;\n  RETURN NEW;\nEND;\n$$",
       "CREATE TRIGGER hvr_new_task_push AFTER UPDATE OF state ON hvr_operations\n  FOR EACH ROW EXECUTE FUNCTION hvr_queue_task_push()"
     ]
+  },
+  {
+    "name": "023_care_reminders.sql",
+    "checksum": "7aed0c325672f1390d357673560baba180bb73bd6c482f2d9dfa5598d1d21a2c",
+    "statements": [
+      "CREATE TABLE hvr_care_reminders (\n  environment text NOT NULL,\n  agent_id text NOT NULL,\n  at_time time NOT NULL,\n  kinds text[] NOT NULL,\n  revision uuid NOT NULL,\n  PRIMARY KEY(environment,agent_id)\n)",
+      "CREATE TABLE hvr_care_push_receipts (\n  environment text NOT NULL,\n  agent_id text NOT NULL,\n  device_id uuid NOT NULL,\n  sent_day date NOT NULL,\n  PRIMARY KEY(environment,agent_id,device_id,sent_day),\n  FOREIGN KEY(environment,device_id) REFERENCES hvr_push_subscriptions(environment,device_id) ON DELETE CASCADE\n)",
+      "ALTER TABLE hvr_care_events ADD COLUMN remind_from date"
+    ]
   }
 ] as const;

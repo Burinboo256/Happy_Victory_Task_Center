@@ -25,6 +25,7 @@ import {
 import { isManager, type Bootstrap } from '@/domain/model';
 import { TaskForm, type TaskDraft, type TaskFormProps } from './task-form';
 import { CustomerCareAlertGuide } from './customer-care-alert-guide';
+import { CareReminderSettings } from './care-reminder-settings';
 import styles from './customer-care.module.css';
 
 const thaiDate = new Intl.DateTimeFormat('th-TH', {
@@ -530,6 +531,9 @@ export function CustomerCare({ data, request, submittingTask, onSubmitTask, spac
       {feed && tab === 'queue' && (
         <article className="panel">
           <h2>คิวติดตาม · {dateLabel(feed.today)}</h2>
+          {data.user.role === 'Agent' && data.webPushEnabled && (
+            <CareReminderSettings space={spaceSlug} csrf={data.csrfToken} writable={data.writesEnabled} request={request} />
+          )}
           {ownerFilter}
           {group && (
             <p>

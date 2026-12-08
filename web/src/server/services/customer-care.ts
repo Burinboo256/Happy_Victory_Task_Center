@@ -128,10 +128,11 @@ function addEvent(
   recipient = 'team',
   message = '',
   cycleDue = due,
+  remindFrom?: string,
 ) {
   return db.query(
-    'INSERT INTO hvr_care_events(policy_id,kind,due,recipient,note,cycle_due) VALUES($1,$2,$3,$4,$5,$6)',
-    [id, kind, due, recipient, message, cycleDue],
+    'INSERT INTO hvr_care_events(policy_id,kind,due,recipient,note,cycle_due,remind_from) VALUES($1,$2,$3,$4,$5,$6,$7)',
+    [id, kind, due, recipient, message, cycleDue, remindFrom],
   );
 }
 export async function saveCare(c: Context, input: unknown) {
@@ -266,6 +267,7 @@ export async function saveCare(c: Context, input: unknown) {
           data.outcome === 'handoff' ? 'agent' : event.recipient,
           data.outcome === 'done' ? '' : data.note,
           data.outcome === 'done' ? next : event.cycle,
+          data.outcome === 'done' ? undefined : next,
         );
     }
     return { saved: true };
